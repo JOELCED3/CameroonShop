@@ -1,0 +1,57 @@
+
+{% extends "store/base.html" %}
+
+{% block title %}Validation de commande | CameroonShop{% endblock %}
+
+{% block content %}
+
+<section class="auth-container">
+
+    <h1>Informations de livraison</h1>
+
+    <p>Renseigne les informations nécessaires pour recevoir ta commande.</p>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <label for="phone">Numéro de téléphone</label>
+        <input
+            type="tel"
+            name="phone"
+            id="phone"
+            placeholder="Exemple : 6XXXXXXXX"
+            required
+        >
+
+        <label for="city">Ville</label>
+        <input
+            type="text"
+            name="city"
+            id="city"
+            placeholder="Exemple : Douala"
+            required
+        >
+
+        <label for="delivery_address">Adresse de livraison</label>
+        <textarea
+            name="delivery_address"
+            id="delivery_address"
+            rows="4"
+            required
+        ></textarea>
+
+        <label for="notes">Informations complémentaires (facultatif)</label>
+        <textarea
+            name="notes"
+            id="notes"
+            rows="3"
+        ></textarea>
+
+        <button type="submit">
+            Confirmer ma commande
+        </button>
+    </form>
+
+</section>
+
+{% endblock %}

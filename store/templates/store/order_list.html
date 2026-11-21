@@ -1,0 +1,47 @@
+
+{% extends "store/base.html" %}
+
+{% block title %}Mes commandes | CameroonShop{% endblock %}
+
+{% block content %}
+
+<section class="shop-section">
+
+    <h1>Mes commandes</h1>
+
+    {% for order in orders %}
+
+        <div class="cart-item">
+
+            <div>
+                <h3>Commande {{ order.order_number }}</h3>
+                <p>Date : {{ order.created_at|date:"d/m/Y H:i" }}</p>
+                <p>Statut : {{ order.get_status_display }}</p>
+                <p>Paiement : {{ order.get_payment_status_display }}</p>
+            </div>
+
+            <div>
+                <strong>{{ order.total|floatformat:0 }} FCFA</strong>
+
+                <p>
+                    <a href="{% url 'order_detail' order.order_number %}">
+                        Voir les détails
+                    </a>
+                </p>
+            </div>
+
+        </div>
+
+    {% empty %}
+
+        <p>Tu n'as pas encore passé de commande.</p>
+
+        <a href="{% url 'product_list' %}">
+            Découvrir la boutique
+        </a>
+
+    {% endfor %}
+
+</section>
+
+{% endblock %}

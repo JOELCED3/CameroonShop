@@ -1,0 +1,82 @@
+
+{% extends "store/base.html" %}
+
+{% block title %}Boutique | CameroonShop{% endblock %}
+
+{% block content %}
+
+<section class="hero">
+    <h1>Bienvenue chez CameroonShop</h1>
+    <p>Découvrez votre prochain style préféré.</p>
+</section>
+
+<section class="shop-section" id="categories">
+
+    <h2>Nos catégories</h2>
+
+    <div class="category-list">
+        <a href="{% url 'product_list' %}">Tout</a>
+
+        {% for category in categories %}
+            <a href="{% url 'category_products' category.slug %}">
+                {{ category.name }}
+            </a>
+        {% endfor %}
+    </div>
+
+    <form method="GET" class="search-form">
+        <input
+            type="search"
+            name="q"
+            placeholder="Rechercher un produit..."
+            value="{{ search_query }}"
+        >
+        <button type="submit">Rechercher</button>
+    </form>
+
+    {% if selected_category %}
+        <h2>{{ selected_category.name }}</h2>
+    {% else %}
+        <h2>Nos produits</h2>
+    {% endif %}
+
+    <div class="product-grid">
+
+        {% for product in products %}
+
+            <article class="product-card">
+
+                <a href="{% url 'product_detail' product.slug %}">
+
+                    {% if product.image %}
+                        <img src="{{ product.image.url }}"
+                             alt="{{ product.name }}">
+                    {% else %}
+                        <div class="no-image">Image non disponible</div>
+                    {% endif %}
+
+                    <div class="product-info">
+                        <h3>{{ product.name }}</h3>
+
+                        <p class="price">
+                            {{ product.price|floatformat:0 }} FCFA
+                        </p>
+
+                        <span>Voir le produit</span>
+                    </div>
+
+                </a>
+
+            </article>
+
+        {% empty %}
+
+            <p>Aucun produit trouvé pour le moment.</p>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+{% endblock %}

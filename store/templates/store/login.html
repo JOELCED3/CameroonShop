@@ -1,0 +1,31 @@
+
+{% extends "store/base.html" %}
+
+{% block title %}Connexion | CameroonShop{% endblock %}
+
+{% block content %}
+
+<section class="auth-container">
+
+    <h1>Connexion</h1>
+
+    <p>Connecte-toi pour accéder à ton compte.</p>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button type="submit">
+            Se connecter
+        </button>
+    </form>
+
+    <p>
+        Tu n'as pas encore de compte ?
+        <a href="{% url 'register' %}">Inscris-toi</a>
+    </p>
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,31 @@
+
+{% extends "store/base.html" %}
+
+{% block title %}Inscription | CameroonShop{% endblock %}
+
+{% block content %}
+
+<section class="auth-container">
+
+    <h1>Créer un compte</h1>
+
+    <p>Rejoins CameroonShop pour profiter de notre boutique.</p>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button type="submit">
+            Créer mon compte
+        </button>
+    </form>
+
+    <p>
+        Tu as déjà un compte ?
+        <a href="{% url 'login' %}">Connecte-toi</a>
+    </p>
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,55 @@
+
+{% extends "store/base.html" %}
+
+{% block title %}Détail de commande | CameroonShop{% endblock %}
+
+{% block content %}
+
+<section class="shop-section">
+
+    <h1>Commande enregistrée !</h1>
+
+    <p>Numéro : {{ order.order_number }}</p>
+
+    <p>Date : {{ order.created_at|date:"d/m/Y H:i" }}</p>
+
+    <p>Statut : {{ order.get_status_display }}</p>
+
+    <p>Paiement : {{ order.get_payment_status_display }}</p>
+
+    <h2>Articles commandés</h2>
+
+    {% for item in order.items.all %}
+
+        <div class="cart-item">
+
+            <div>
+                <h3>{{ item.product_name }}</h3>
+                <p>Taille : {{ item.size }}</p>
+                <p>Couleur : {{ item.color }}</p>
+                <p>Quantité : {{ item.quantity }}</p>
+            </div>
+
+            <strong>
+                {{ item.subtotal|floatformat:0 }} FCFA
+            </strong>
+
+        </div>
+
+    {% endfor %}
+
+    <h2>Total : {{ order.total|floatformat:0 }} FCFA</h2>
+
+    <h3>Livraison</h3>
+
+    <p>Téléphone : {{ order.phone }}</p>
+    <p>Ville : {{ order.city }}</p>
+    <p>Adresse : {{ order.delivery_address }}</p>
+
+    <a href="{% url 'order_list' %}">
+        Consulter mes commandes
+    </a>
+
+</section>
+
+{% endblock %}

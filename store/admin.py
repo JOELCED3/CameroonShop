@@ -1,3 +1,4 @@
+from .models import Order, OrderItem
 from django.contrib import admin
 from .models import Category, Product, ProductVariant
 
@@ -63,3 +64,48 @@ class ProductVariantAdmin(admin.ModelAdmin):
     search_fields = ("product__name", "sku")
 
     list_filter = ("size", "color")
+
+class OrderItemInline(admin.TabularInline):
+    model = OrderItem
+    extra = 0
+    readonly_fields = (
+        "product_name",
+        "size",
+        "color",
+        "unit_price",
+        "quantity",
+    )
+
+
+@admin.register(Order)
+class OrderAdmin(admin.ModelAdmin):
+    list_display = (
+        "order_number",
+        "customer",
+        "total",
+        "status",
+        "payment_status",
+        "created_at",
+    )
+
+    list_filter = (
+        "status",
+        "payment_status",
+        "created_at",
+    )
+
+    search_fields = (
+        "order_number",
+        "customer__username",
+        "phone",
+    )
+
+    readonly_fields = (
+        "order_number",
+        "customer",
+        "total",
+        "created_at",
+    )
+
+    inlines = [OrderItemInline]
+

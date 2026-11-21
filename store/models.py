@@ -1,3 +1,5 @@
+import uuid
+from django.conf import settings
 from django.db import models
 from django.utils.text import slugify
 
@@ -66,3 +68,102 @@ class ProductVariant(models.Model):
 
     def _str_(self):
         return f"{self.product.name} - {self.size} - {self.color}"
+    
+class Order(models.Model):
+
+    STATUS_CHOICES = [
+        ("new", "Nouvelle"),
+        ("processing", "En préparation"),
+        ("shipped", "Expédiée"),
+        ("delivered", "Livrée"),
+        ("cancelled", "Annulée"),
+    ]
+
+    PAYMENT_STATUS_CHOICES = [
+        ("unpaid", "Non payée"),
+        ("paid", "Payée"),
+        ("refunded", "Remboursée"),
+    ]
+
+    order_number = models.UUIDField(
+        default=uuid.uuid4,
+        unique=True,
+        editable=False
+    )
+
+    customer = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="orders"
+    )
+
+    phone = models.CharField(max_length=20)
+    city = models.CharField(max_length=100)
+    delivery_address = models.TextField()
+    notes = models.TextField(blank=True)
+
+    total = models.DecimalField(
+        max_digits=12,
+        decimal_places=2
+    )
+
+    status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default="new"
+    )
+
+    payment_status = models.CharField(
+        max_length=20,
+        choices=PAYMENT_STATUS_CHOICES,
+        default="unpaid"
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"Commande {self.order_number}"
+
+
+class OrderItem(models.Model):
+
+    order = models.ForeignKey(
+        Order,
+        on_delete=models.CASCADE,
+        related_name="items"
+    )
+
+    product = models.ForeignKey(
+        Product,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True
+    )
+
+    variant = models.ForeignKey(
+        ProductVariant,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True
+    )
+
+    product_name = models.CharField(max_length=200)
+    size = models.CharField(max_length=20)
+    color = models.CharField(max_length=50)
+
+    unit_price = models.DecimalField(
+        max_digits=12,
+        decimal_places=2
+    )
+
+    quantity = models.PositiveIntegerField()
+
+    @property
+    def subtotal(self):
+        return self.unit_price * self.quantity
+
+    def __str__(self):
+        return f"{self.product_name} x {self.quantity}"

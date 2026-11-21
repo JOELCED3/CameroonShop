@@ -1,0 +1,92 @@
+
+{% extends "store/base.html" %}
+
+{% block title %}Mon panier | CameroonShop{% endblock %}
+
+{% block content %}
+
+<section class="shop-section">
+
+    <h1>Mon panier</h1>
+
+    {% if cart_items %}
+
+        {% for item in cart_items %}
+
+            <div class="cart-item">
+
+                <div>
+                    <h3>{{ item.variant.product.name }}</h3>
+
+                    <p>
+                        Taille : {{ item.variant.size }}
+                    </p>
+
+                    <p>
+                        Couleur : {{ item.variant.color }}
+                    </p>
+
+                    <p>
+                        Prix : {{ item.variant.product.price|floatformat:0 }} FCFA
+                    </p>
+                </div>
+
+                <form method="POST"
+                      action="{% url 'cart_update' item.variant.id %}">
+                    {% csrf_token %}
+
+                    <label>Quantité :</label>
+
+                    <input
+                        type="number"
+                        name="quantity"
+                        value="{{ item.quantity }}"
+                        min="1"
+                        max="{{ item.variant.stock }}"
+                        required
+                    >
+
+                    <button type="submit">Modifier</button>
+                </form>
+
+                <div>
+                    <strong>
+                        {{ item.subtotal|floatformat:0 }} FCFA
+                    </strong>
+
+                    <form method="POST"
+                          action="{% url 'cart_remove' item.variant.id %}">
+                        {% csrf_token %}
+
+                        <button type="submit" class="remove-button">
+                            Supprimer
+                        </button>
+                    </form>
+                </div>
+
+            </div>
+
+        {% endfor %}
+
+        <div class="cart-total">
+            <h2>
+                Total : {{ total|floatformat:0 }} FCFA
+            </h2>
+        </div>
+
+        <a href="{% url 'checkout' %}" class="checkout-button">
+    Passer commande
+</a>
+    {% else %}
+
+        <p>Ton panier est actuellement vide.</p>
+
+        <a href="{% url 'product_list' %}">
+            Continuer mes achats
+        </a>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

@@ -334,8 +334,7 @@ def checkout(request):
                         quantity=quantity,
                     )
 
-                    variant.stock -= quantity
-                    variant.save(update_fields=["stock"])
+                    
 
             # Vider le panier uniquement après validation.
             request.session["cart"] = {}

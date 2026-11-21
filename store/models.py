@@ -79,11 +79,14 @@ class Order(models.Model):
         ("cancelled", "Annulée"),
     ]
 
-    PAYMENT_STATUS_CHOICES = [
-        ("unpaid", "Non payée"),
-        ("paid", "Payée"),
-        ("refunded", "Remboursée"),
-    ]
+    PAYMENT_STATUS_CHOICES = [    
+    ("unpaid", "Non payée"),
+    ("pending", "En attente"),
+    ("paid", "Payée"),
+    ("failed", "Échec"),
+    ("refunded", "Remboursée"),
+]
+    
 
     order_number = models.UUIDField(
         default=uuid.uuid4,
@@ -167,3 +170,63 @@ class OrderItem(models.Model):
 
     def __str__(self):
         return f"{self.product_name} x {self.quantity}"
+class Payment(models.Model):
+    OPERATOR_CHOICES = [
+        ("MTN", "MTN Mobile Money"),
+        ("ORANGE", "Orange Money"),
+    ]
+
+    STATUS_CHOICES = [
+        ("initiated", "Initiated"),
+        ("pending", "Pending"),
+        ("successful", "Successful"),
+        ("failed", "Failed"),
+    ]
+
+    order = models.ForeignKey(
+        Order,
+        on_delete=models.CASCADE,
+        related_name="payments"
+    )
+
+    # Identifiant unique généré par notre application
+    external_reference = models.UUIDField(
+        default=uuid.uuid4,
+        unique=True,
+        editable=False
+    )
+
+    # Référence retournée par CamPay
+    provider_reference = models.CharField(
+        max_length=100,
+        unique=True,
+        null=True,
+        blank=True
+    )
+
+    operator = models.CharField(
+        max_length=10,
+        choices=OPERATOR_CHOICES
+    )
+
+    phone = models.CharField(max_length=20)
+
+    amount = models.DecimalField(
+        max_digits=12,
+        decimal_places=2
+    )
+
+    status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default="initiated"
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"Payment for {self.order.order_number} - {self.status}"

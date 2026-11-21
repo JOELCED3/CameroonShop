@@ -1,11 +1,12 @@
+from .models import Payment
 from .models import Order, OrderItem
 from django.contrib import admin
 from .models import Category, Product, ProductVariant
 
 
 
-from django.contrib import admin
-from .models import Category, Product, ProductVariant
+
+
 
 
 @admin.register(Category)
@@ -108,4 +109,28 @@ class OrderAdmin(admin.ModelAdmin):
     )
 
     inlines = [OrderItemInline]
+@admin.register(Payment)
+class PaymentAdmin(admin.ModelAdmin):
+    list_display = (
+        "order",
+        "operator",
+        "phone",
+        "amount",
+        "status",
+        "created_at",
+    )
 
+    list_filter = ("operator", "status", "created_at")
+
+    search_fields = (
+        "phone",
+        "provider_reference",
+        "order__order_number",
+    )
+
+    readonly_fields = (
+        "external_reference",
+        "provider_reference",
+        "created_at",
+        "updated_at",
+    )
